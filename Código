@@ -1,0 +1,78 @@
+ALTER TABLE Cliente 
+ADD COLUMN email VARCHAR(100),
+ADD COLUMN cidade VARCHAR(50),
+ADD COLUMN estado CHAR(2),
+ADD COLUMN endereco_rua VARCHAR(100),
+ADD COLUMN endereco_tipo VARCHAR(20);
+ 
+INSERT INTO Cliente (nomeCliente, cpf, email, cidade, estado, endereco_tipo) VALUES
+('Donald', '00000000001', 'donald@uol.com.br', 'Santos', 'SP', 'Casa'),
+('Margarida', '00000000002', 'margarida@uol.com.br', 'São Vicente', 'SP', NULL),
+('Patinhas', '00000000003', 'patinhas@uol.com.br', 'Florianópolis', 'SC', 'Casa'),
+('Huguinho', '00000000004', 'huguinho@gmail.com', 'Santos', 'SP', NULL),
+('Luizinho', '00000000005', 'luizinho@gmail.com', 'Praia Grande', 'SP', NULL),
+('Zezinho', '00000000006', 'zezinho@gmail.com', 'São Vicente', 'SP', 'Casa'),
+('Pardal', '00000000007', 'pardal@uol.com.br', 'Santos', 'SP', 'Casa'),
+('Zé Carioca', '00000000008', 'zecarioca@uol.com.br', 'Rio de Janeiro', 'RJ', 'Casa'),
+('Mickey', '00000000009', 'mickey@hotmail.com', 'Recife', 'PE', NULL),
+('Minie', '00000000010', 'minie@gmail.com', 'Recife', 'PE', NULL),
+('Pateta', '00000000011', 'pateta@gmail.com', 'Desconhecida', 'SP', NULL),
+('Branca de Neve', '00000000012', 'branca@hotmail.com', 'São Joaquim', 'SC', NULL),
+('Aladin', '00000000013', 'aladin@gmail.com', 'Belém', 'PA', NULL),
+('Cinderela', '00000000014', 'cinderela@hotmail.com', 'Goiania', 'GO', 'Casa'),
+('Mulan', '00000000015', 'mulan@gmail.com', 'Rio das Ostras', 'RJ', NULL),
+('Moana', '00000000016', 'moana@gmail.com', 'Parati', 'RJ', NULL),
+('Asnésio', '00000000017', 'asnesio@uol.com.br', 'Belo Horizonte', 'MG', NULL),
+('Maga Patalógica', '00000000018', 'maga@gmail.com', 'Cubatão', 'SP', NULL),
+('Capitão Boeing', '00000000019', 'boeing@uol.com.br', 'Manaus', 'AM', 'Casa'),
+('Pão Duro Mac Money', '00000000020', 'macmoney@ig.com.br', 'Osasco', 'SP', NULL);
+ 
+INSERT INTO Funcionario (nomeFuncionario, cpf, celular) VALUES
+('Cebolinha', '11122233344', '13999999999'),
+('Cascão', '22233344455', '13888888888'),
+('Chico Bento', '33344455566', '13777777777');
+ 
+INSERT INTO Equipamento (nomeEquipamento, qtd, valorHora) VALUES
+('Cadeira 02 posições', 50, 2.00),
+('Cadeira 04 posições', 100, 3.50),
+('Guarda Sol P', 40, 2.00),
+('Guarda Sol G', 60, 3.00),
+('Mesinha', 30, 1.50);
+ 
+ 
+INSERT INTO Aluguel (idCliente, idFuncionario, dataHoraRetirada) 
+VALUES ((SELECT idCliente FROM Cliente WHERE nomeCliente = 'Pateta'), 
+        (SELECT idFuncionario FROM Funcionario WHERE nomeFuncionario = 'Cebolinha'), 
+        '2024-12-08 10:00:00');
+ 
+INSERT INTO AluguelEquipamento (idEquipamento, idAluguel, valorItem, valorUnitario, qtd)
+VALUES ((SELECT idEquipamento FROM Equipamento WHERE nomeEquipamento = 'Cadeira 02 posições'), 
+        LAST_INSERT_ID(), 2.00, 2.00, 1);
+ 
+UPDATE Equipamento SET qtd = qtd - 1 WHERE nomeEquipamento = 'Cadeira 02 posições';
+ 
+ 
+INSERT INTO Aluguel (idCliente, idFuncionario, dataHoraRetirada) 
+VALUES ((SELECT idCliente FROM Cliente WHERE nomeCliente = 'Mickey'), 
+        (SELECT idFuncionario FROM Funcionario WHERE nomeFuncionario = 'Chico Bento'), 
+        '2024-12-10 09:00:00');
+ 
+ 
+INSERT INTO AluguelEquipamento (idEquipamento, idAluguel, valorItem, valorUnitario, qtd) VALUES 
+((SELECT idEquipamento FROM Equipamento WHERE nomeEquipamento = 'Cadeira 04 posições'), LAST_INSERT_ID(), 7.00, 3.50, 2),
+((SELECT idEquipamento FROM Equipamento WHERE nomeEquipamento = 'Guarda Sol G'), LAST_INSERT_ID(), 3.00, 3.00, 1);
+ 
+UPDATE Equipamento SET qtd = qtd - 2 WHERE nomeEquipamento = 'Cadeira 04 posições';
+UPDATE Equipamento SET qtd = qtd - 1 WHERE nomeEquipamento = 'Guarda Sol G';
+ 
+SELECT nomeCliente, email FROM Cliente ORDER BY nomeCliente;
+SELECT nomeFuncionario, celular FROM Funcionario ORDER BY nomeFuncionario;
+SELECT * FROM Aluguel ORDER BY dataHoraRetirada ASC;
+SELECT nomeCliente, cidade, estado FROM Cliente WHERE cidade IN ('Santos', 'São Vicente', 'Praia Grande', 'Cubatão', 'Guarujá') ORDER BY nomeCliente;
+SELECT nomeEquipamento, qtd FROM Equipamento ORDER BY qtd DESC;
+SELECT nomeCliente, cidade, estado FROM Cliente WHERE endereco_tipo = 'Casa' ORDER BY nomeCliente;
+SELECT nomeCliente, estado FROM Cliente WHERE estado <> 'SP';
+SELECT nomeCliente FROM Cliente WHERE nomeCliente LIKE 'A%';
+SELECT * FROM Cliente WHERE nomeCliente LIKE 'M%' AND estado = 'PE';
+SELECT nomeEquipamento, qtd FROM Equipamento WHERE nomeEquipamento LIKE 'Cadeira%' ORDER BY qtd DESC;
+SELECT * FROM Aluguel WHERE dataHoraRetirada BETWEEN '2024-12-25 00:00:00' AND '2024-12-31 23:59:59' ORDER BY dataHoraRetirada;
